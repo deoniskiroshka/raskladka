@@ -2,13 +2,16 @@
 
 import PackageDescription
 
+// AppKit and Carbon exist only on macOS. Linux builds the same package
+// without those files and uses linux-main.swift. On macOS that stub is
+// excluded, and every other file in this target is compiled for real.
 #if os(Linux)
 let raskladkaExcludes = [
     "AppDelegate.swift",
     "EventMonitor.swift",
     "InputSources.swift",
     "Spellcheck.swift",
-    "main.swift",
+    "RaskladkaMain.swift",
 ]
 #else
 let raskladkaExcludes = ["linux-main.swift"]

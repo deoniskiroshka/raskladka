@@ -1,6 +1,7 @@
 import Carbon
 import CoreGraphics
 import Foundation
+import RaskladkaCore
 
 /// Watches keystrokes with a session event tap and asks `TypingSession` whether to fix the last word.
 /// Keystrokes stay in memory only for the current word and are never written to disk.
@@ -268,9 +269,9 @@ private final class KeyPoster: @unchecked Sendable {
             event.timestamp = time
             event.setIntegerValueField(.eventSourceUserData, value: Self.magic)
             if let proxy {
-                CGEvent.tapPostEvent(proxy, event)
+                event.tapPostEvent(proxy)
             } else {
-                CGEvent.post(.cghidEventTap, event)
+                event.post(tap: .cghidEventTap)
             }
         }
     }

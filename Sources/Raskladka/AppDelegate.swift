@@ -1,5 +1,6 @@
 import AppKit
 import ApplicationServices
+import RaskladkaCore
 import ServiceManagement
 
 @MainActor
@@ -161,7 +162,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     private func accessibilityTrusted(prompt: Bool) -> Bool {
         guard prompt else { return AXIsProcessTrusted() }
-        let options = [kAXTrustedCheckOptionPrompt as String: true] as NSDictionary
+        let key = kAXTrustedCheckOptionPrompt.takeUnretainedValue() as String
+        let options = [key: true] as CFDictionary
         return AXIsProcessTrustedWithOptions(options)
     }
 

@@ -1,5 +1,12 @@
 import Carbon
 import Foundation
+import RaskladkaCore
+
+/// Text Input Source property names are `CFString` in some SDKs and `Unmanaged<CFString>` in others.
+private enum TISString {
+    static func unwrap(_ value: CFString) -> CFString { value }
+    static func unwrap(_ value: Unmanaged<CFString>) -> CFString { value.takeUnretainedValue() }
+}
 
 /// Switches the current keyboard layout with the Text Input Source APIs.
 /// Remembers the layout the user was actually using for each language.
@@ -56,8 +63,9 @@ final class InputSources: @unchecked Sendable {
 
     private func selectableSources(for script: Script) -> [TISInputSource] {
         Self.allSources().filter { source in
-            guard Self.bool(source, kTISPropertyInputSourceIsSelectCapable) else { return false }
-            guard Self.string(source, kTISPropertyInputSourceCategory) == (kTISCategoryKeyboardInputSource as String) else {
+            guard Self.bool(source, TISString.unwrap(kTISPropertyInputSourceIsSelectCapable)) else { return false }
+            guard Self.string(source, TISString.unwrap(kTISPropertyInputSourceCategory))
+                == (TISString.unwrap(kTISCategoryKeyboardInputSource) as String) else {
                 return false
             }
             guard let id = Self.identifier(source) else { return false }
@@ -123,11 +131,13 @@ final class InputSources: @unchecked Sendable {
     }
 
     private static func identifier(_ source: TISInputSource) -> String? {
-        string(source, kTISPropertyInputSourceID)
+        string(source, TISString.unwrap(kTISPropertyInputSourceID))
     }
 
     private static func languages(_ source: TISInputSource) -> [String] {
-        guard let pointer = TISGetInputSourceProperty(source, kTISPropertyInputSourceLanguages) else { return [] }
+        guard let pointer = TISGetInputSourceProperty(source, TISString.unwrap(kTISPropertyInputSourceLanguages)) else {
+            return []
+        }
         let array = Unmanaged<CFArray>.fromOpaque(pointer).takeUnretainedValue()
         return (array as? [String]) ?? []
     }

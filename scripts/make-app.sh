@@ -53,9 +53,20 @@ mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 
 cp "$BIN" "$APP/Contents/MacOS/Raskladka"
 cp "$ROOT/packaging/Info.plist" "$APP/Contents/Info.plist"
-# Только Contents/Resources. Копия рядом с бинарником в Contents/MacOS
-# ломает codesign («unsealed contents»).
-cp -R "$RESOURCE_BUNDLE" "$APP/Contents/Resources/"
+# SwiftPM на macOS кладёт словари плоским каталогом (en.txt и ru.txt, без Info.plist).
+# Каталог с расширением .bundle codesign считает вложенным бандлом и отказывается
+# его подписывать. Копируем сами файлы в Contents/Resources — они запечатываются
+# как ресурсы при подписи .app.
+if [[ -f "$RESOURCE_BUNDLE/en.txt" && -f "$RESOURCE_BUNDLE/ru.txt" ]]; then
+  DICT_SRC="$RESOURCE_BUNDLE"
+elif [[ -f "$RESOURCE_BUNDLE/Contents/Resources/en.txt" && -f "$RESOURCE_BUNDLE/Contents/Resources/ru.txt" ]]; then
+  DICT_SRC="$RESOURCE_BUNDLE/Contents/Resources"
+else
+  echo "В $RESOURCE_BUNDLE нет en.txt и ru.txt" >&2
+  exit 1
+fi
+mkdir -p "$APP/Contents/Resources/Dictionaries"
+cp "$DICT_SRC/en.txt" "$DICT_SRC/ru.txt" "$APP/Contents/Resources/Dictionaries/"
 
 ICON_DIR="$(mktemp -d)"
 trap 'rm -rf "$ICON_DIR"' EXIT
@@ -78,12 +89,11 @@ sips -z 512 512 "$PNG" --out "$ICONSET/icon_512x512.png" >/dev/null
 sips -z 1024 1024 "$PNG" --out "$ICONSET/icon_512x512@2x.png" >/dev/null
 iconutil -c icns "$ICONSET" -o "$APP/Contents/Resources/AppIcon.icns"
 
-# Сначала вложенный бандл со словарями, потом исполняемый файл, потом .app.
-# --deep при подписи не используем: вложенное подписываем явно, а проверяем с --deep.
-codesign --force --sign - "$APP/Contents/Resources/Raskladka_RaskladkaCore.bundle"
+# Подписываем только программу. Файлы в Contents/Resources — обычные ресурсы,
+# отдельная подпись им не нужна и для плоского .bundle невозможна.
 codesign --force --sign - "$APP/Contents/MacOS/Raskladka"
 codesign --force --sign - "$APP"
-codesign --verify --deep --verbose=2 "$APP"
+codesign --verify --deep --strict --verbose=2 "$APP"
 
 echo
 echo "Готово: $APP"

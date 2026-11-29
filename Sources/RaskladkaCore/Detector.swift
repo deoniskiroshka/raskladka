@@ -348,7 +348,7 @@ private struct LanguageModel: Sendable {
 
 enum WordLists {
     static func load(_ name: String) -> Set<String> {
-        guard let url = Bundle.module.url(forResource: name, withExtension: "txt") else {
+        guard let url = locate("\(name).txt") else {
             fatalError("В комплекте программы нет словаря \(name).txt")
         }
         guard let text = try? String(contentsOf: url, encoding: .utf8) else {
@@ -362,5 +362,46 @@ enum WordLists {
             words.insert(word.folded)
         }
         return words
+    }
+
+    /// SwiftPM's generated `Bundle.module` looks beside the executable and at
+    /// `Bundle.main.bundleURL`. Inside a signed `.app` the dictionaries live in
+    /// `Contents/Resources`, which is the location codesign accepts. Find that
+    /// copy first so the accessor's `fatalError` never runs.
+    private static func locate(_ file: String) -> URL? {
+        let bundleNames = [
+            "Raskladka_RaskladkaCore.bundle",
+            "Raskladka_RaskladkaCore.resources",
+        ]
+        var directories: [URL] = []
+        if let resources = Bundle.main.resourceURL {
+            directories.append(resources)
+        }
+        if let executableDirectory = Bundle.main.executableURL?.deletingLastPathComponent() {
+            let contents = executableDirectory.deletingLastPathComponent()
+            directories.append(contents.appendingPathComponent("Resources", isDirectory: true))
+            directories.append(executableDirectory)
+        }
+        directories.append(Bundle.main.bundleURL)
+
+        let stem = (file as NSString).deletingPathExtension
+        let ext = (file as NSString).pathExtension
+        for directory in directories {
+            for bundleName in bundleNames {
+                let bundleURL = directory.appendingPathComponent(bundleName, isDirectory: true)
+                if let bundle = Bundle(url: bundleURL),
+                   let url = bundle.url(forResource: stem, withExtension: ext) {
+                    return url
+                }
+                let direct = bundleURL.appendingPathComponent(file)
+                if FileManager.default.fileExists(atPath: direct.path) {
+                    return direct
+                }
+            }
+        }
+        if Bundle.main.bundleURL.pathExtension == "app" {
+            return nil
+        }
+        return Bundle.module.url(forResource: stem, withExtension: ext)
     }
 }

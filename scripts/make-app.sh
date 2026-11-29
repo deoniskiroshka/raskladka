@@ -7,6 +7,43 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
 
+# По умолчанию Apple Silicon. Intel: scripts/make-app.sh --arch x86_64
+ARCH="arm64"
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    --arch)
+      if [[ $# -lt 2 ]]; then
+        echo "Укажите архитектуру: --arch arm64 или --arch x86_64" >&2
+        exit 1
+      fi
+      ARCH="$2"
+      shift 2
+      ;;
+    --arch=*)
+      ARCH="${1#*=}"
+      shift
+      ;;
+    -h|--help)
+      echo "Использование: scripts/make-app.sh [--arch arm64|x86_64]"
+      echo "  arm64 (по умолчанию)  →  build/Раскладка.app"
+      echo "  x86_64                →  build/x86_64/Раскладка.app"
+      exit 0
+      ;;
+    *)
+      echo "Неизвестный аргумент: $1" >&2
+      exit 1
+      ;;
+  esac
+done
+
+case "$ARCH" in
+  arm64|x86_64) ;;
+  *)
+    echo "Архитектура должна быть arm64 или x86_64, получено: $ARCH" >&2
+    exit 1
+    ;;
+esac
+
 if [[ "$(uname -s)" != "Darwin" ]]; then
   echo "Собрать приложение можно только на macOS." >&2
   exit 1
@@ -19,21 +56,23 @@ for tool in swift swiftc sips iconutil codesign file; do
   fi
 done
 
-echo "Сборка (release)…"
-swift build -c release
+echo "Сборка (release, $ARCH)…"
+# --arch выбирает срез. На Apple Silicon --arch x86_64 кросс-компилирует Intel.
+# Тот же флаг нужен и для --show-bin-path, иначе путь укажет на другую архитектуру.
+swift build -c release --arch "$ARCH"
 
-# --show-bin-path печатает каталог продуктов. На Apple Silicon .build/release —
-# это ссылка на .build/arm64-apple-macosx/release, и BSD find без -L в неё не заходит.
+# --show-bin-path печатает каталог продуктов. .build/release — ссылка на
+# каталог архитектуры хоста, и BSD find без -L в неё не заходит.
 # pwd -P раскрывает ссылку в настоящий путь.
-BIN_DIR="$(swift build -c release --show-bin-path)"
+BIN_DIR="$(swift build -c release --arch "$ARCH" --show-bin-path)"
 BIN_DIR="$(cd "$BIN_DIR" && pwd -P)"
 BIN="$BIN_DIR/Raskladka"
 if [[ ! -x "$BIN" ]]; then
   echo "Не найден бинарник $BIN" >&2
   exit 1
 fi
-if ! file "$BIN" | grep -q "arm64"; then
-  echo "Нужен Apple Silicon: бинарник не arm64." >&2
+if ! file "$BIN" | grep -q "$ARCH"; then
+  echo "Бинарник не $ARCH:" >&2
   file "$BIN" >&2 || true
   exit 1
 fi
@@ -47,7 +86,11 @@ if [[ -z "${RESOURCE_BUNDLE}" || ! -d "$RESOURCE_BUNDLE" ]]; then
   exit 1
 fi
 
-APP="$ROOT/build/Раскладка.app"
+if [[ "$ARCH" == "arm64" ]]; then
+  APP="$ROOT/build/Раскладка.app"
+else
+  APP="$ROOT/build/$ARCH/Раскладка.app"
+fi
 rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 

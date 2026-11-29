@@ -1,4 +1,4 @@
-import Carbon
+@preconcurrency import Carbon
 import CoreGraphics
 import Foundation
 import RaskladkaCore
@@ -114,7 +114,7 @@ final class EventMonitor: @unchecked Sendable {
 
         if isMouse(type) {
             lock.lock()
-            session.handle(.cancel)
+            _ = session.handle(.cancel)
             let canUndo = session.canUndo
             lock.unlock()
             publishUndo(canUndo)
@@ -137,7 +137,7 @@ final class EventMonitor: @unchecked Sendable {
             let flags = event.flags
             if flags.contains(.maskCommand) || flags.contains(.maskControl) || flags.contains(.maskAlternate) {
                 lock.lock()
-                session.handle(.cancel)
+                _ = session.handle(.cancel)
                 let canUndo = session.canUndo
                 lock.unlock()
                 publishUndo(canUndo)

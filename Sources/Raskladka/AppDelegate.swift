@@ -1,5 +1,5 @@
 import AppKit
-import ApplicationServices
+@preconcurrency import ApplicationServices
 import RaskladkaCore
 import ServiceManagement
 
@@ -162,8 +162,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     private func accessibilityTrusted(prompt: Bool) -> Bool {
         guard prompt else { return AXIsProcessTrusted() }
-        let key = kAXTrustedCheckOptionPrompt.takeUnretainedValue() as String
-        let options = [key: true] as CFDictionary
+        // The C symbol is a non-const `extern CFStringRef`, which Swift 6 treats
+        // as shared mutable state. Its value is this literal.
+        let options = ["AXTrustedCheckOptionPrompt": true] as CFDictionary
         return AXIsProcessTrustedWithOptions(options)
     }
 

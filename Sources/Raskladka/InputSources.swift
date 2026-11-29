@@ -1,4 +1,6 @@
-import Carbon
+// Carbon exports the TIS property names as C globals. @preconcurrency keeps
+// Swift 6 from treating those `extern` symbols as shared mutable state.
+@preconcurrency import Carbon
 import Foundation
 import RaskladkaCore
 

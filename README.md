@@ -1,82 +1,84 @@
 <p align="center">
-  <img src="docs/icon.png" width="128" alt="Значок Раскладки">
+  <img src="docs/icon.png" width="128" alt="Raskladka icon">
 </p>
 
-<h1 align="center">Раскладка</h1>
+<h1 align="center">Раскладка (Raskladka)</h1>
 
 <p align="center">
-  Программа для строки меню macOS. Исправляет слово, набранное не в той раскладке, и переключает клавиатуру сама.
+  A macOS menu-bar app that fixes a word typed in the wrong keyboard layout and switches the layout for you.
 </p>
 
-Забыли переключить раскладку и написали `ghbdtn` вместо «привет»? Раскладка стирает это слово, вписывает «привет» и включает русскую раскладку, чтобы остаток фразы набрался правильно. В обратную сторону то же самое: `руддщ` становится hello.
+You forget to switch layouts and type `ghbdtn` instead of «привет». Raskladka erases that word, types «привет», and turns on the Russian layout so the rest of the sentence comes out right. The other way works too: `руддщ` becomes hello.
 
-Обычные слова она не трогает. hello так и останется hello, «привет» останется «привет».
+Words that are already correct stay as they are. hello stays hello, and «привет» stays «привет».
 
-В Dock программы нет. После запуска смотрите значок «Р» справа в строке меню.
+There is no Dock icon. After launch, look for «Р» at the right of the menu bar.
 
-## Возможности
+## Features
 
-- Замена сразу после слова: пробел, Enter или знак препинания.
-- Переключение системной раскладки на ту, в которой слово должно было быть набрано.
-- Меню в строке меню: включить и выключить, отменить последнюю замену, запускать при входе, открыть настройки Доступности, выйти.
-- Отмена одним Backspace сразу после замены. Повторный пробел это слово уже не переписывает.
-- Осторожное распознавание: короткие слова, ссылки, почта, цифры, код и поля пароля не меняются.
+- Fixes a word as soon as you finish it with Space, Enter, or punctuation.
+- Switches the system keyboard to the layout the word should have been typed in.
+- Menu-bar menu: on/off, undo the last fix, launch at login, open Accessibility settings, quit.
+- Undo with one Backspace immediately after a fix. Pressing Space again does not rewrite that word.
+- Conservative detection. Short words, links, email addresses, digits, code, and password fields are left alone.
 
-## Примеры
+## Examples
 
-| Набрали | Стало |
+| Typed | Result |
 | --- | --- |
 | `ghbdtn` | привет |
 | `ntcn` | тест |
 | `руддщ` | hello |
 | hello | hello |
 | привет | привет |
-| ok, и, a | без изменений |
+| ok, и, a | unchanged |
 
-## Установка
+## Install
 
-Нужен Mac с Apple Silicon и macOS 14 или новее. В клавиатуре должны быть английская раскладка QWERTY (ABC или U.S.) и русская ЙЦУКЕН («Русская» или «Русская — ПК»).
+You need an Apple Silicon Mac running macOS 14 or later. The keyboard should have a QWERTY English layout (ABC or U.S.) and a Russian ЙЦУКЕН layout (Russian or Russian — PC).
 
-1. Скачайте [Раскладка 0.1.0](https://github.com/deoniskiroshka/raskladka/releases/tag/v0.1.0) — архив `Raskladka-0.1.0-macOS-arm64.zip`.
-2. Распакуйте архив и перенесите `Раскладка.app` в папку «Программы».
-3. Программа подписана локально и не прошла нотаризацию Apple. При первом запуске macOS может её заблокировать. Откройте её правым кликом и выберите «Открыть», либо разрешите запуск в «Системные настройки → Конфиденциальность и безопасность → Всё равно открыть».
-4. Разрешите Раскладке «Универсальный доступ» (Accessibility). Без этого она не видит клавиатуру. Если системное окно не появилось, откройте меню Раскладки и нажмите «Открыть настройки Доступности…». После включения доступа выйдите из программы и откройте её снова.
-5. Если слова всё равно не заменяются, в том же разделе конфиденциальности проверьте «Мониторинг ввода» (Input Monitoring).
+1. Download [Raskladka 0.1.0](https://github.com/deoniskiroshka/raskladka/releases/tag/v0.1.0), the archive `Raskladka-0.1.0-macOS-arm64.zip`.
+2. Unzip it and move `Раскладка.app` to the Applications folder.
+3. The app is ad-hoc signed and not notarized, so macOS may block the first launch. Right-click the app and choose Open, or allow it in System Settings → Privacy & Security → Open Anyway.
+4. Grant Accessibility. Without it, Raskladka cannot see the keyboard. If the system prompt does not appear, open the Raskladka menu and choose Open Accessibility Settings. After you turn access on, quit the app and open it again.
+5. If words are still not corrected, also enable Input Monitoring in the same Privacy & Security section.
 
-Пункт «Запускать при входе» надёжнее работает, когда приложение уже лежит в «Программах».
+Launch at login is more reliable once the app is in Applications.
 
-## Меню
+## Menu
 
-- **Включена** — замена работает. Снимите галочку, чтобы временно её остановить. Состояние запоминается.
-- **Отменить последнюю замену** — возвращает слово как было и переключает раскладку обратно. То же делает Backspace сразу после замены, до следующей буквы.
-- **Запускать при входе** — открывать Раскладку вместе со входом в систему.
-- **Доступность** — написано, разрешён ли доступ. Рядом кнопка в нужную панель настроек.
-- **Выйти** — закрыть программу.
+Version 0.1.0 shows the menu in Russian. From top to bottom:
 
-## Как она отличает ошибку от нормального слова
+- **On** (Включена). Fixes are active while this is checked. Uncheck it to pause. The choice is remembered.
+- **Undo last fix** (Отменить последнюю замену). Restores the word and switches the layout back. Backspace does the same if you press it immediately after the fix, before the next letter.
+- **Launch at login** (Запускать при входе). Open Raskladka when you log in.
+- **Accessibility**. Shows whether access is allowed, with a button that opens the right settings pane.
+- **Quit** (Выйти).
 
-Замена делается только в уверенном случае.
+## How it decides
 
-Слово из одной или двух букв не меняется. Слово с цифрами, ссылка, адрес почты, `что_то_такое` и CamelCase вроде `helloWorld` тоже не меняются. Пока зажаты Command, Control или Option, программа не вмешивается. Поле пароля, которое macOS помечает как защищённый ввод, пропускается: такие нажатия даже не запоминаются.
+A word is rewritten only when that is the confident reading.
 
-Дальше слово ищут в словаре того алфавита, которым оно написано. Если оно там есть, его оставляют. Если нет, те же клавиши читают в другой раскладке. Буквы ЙЦУКЕН и QWERTY совпадают у «Русской» и «Русской — ПК», включая б, ю, х, ж, э, ъ и ё. Получилось словарное слово — текст заменяют и переключают раскладку.
+One- and two-letter words are left alone. So are words with digits, links, email addresses, `some_identifier`, and CamelCase such as `helloWorld`. Command, Control, and Option shortcuts are ignored. A password field that macOS marks as secure input is skipped, and those keystrokes are not remembered.
 
-Если слова нет ни в одном словаре, сравнивают типичные пары букв. Меняют только достаточно длинное слово и только когда другой язык выглядит явно естественнее. Ряд клавиш вроде `asdfgh` не трогают. Системная проверка орфографии, если словарь языка уже установлен, может остановить замену. Новых замен она не добавляет.
+Otherwise the word is looked up in the dictionary of the alphabet it is written in. A dictionary hit stays. If it is not a word there, the same keys are read in the other layout. Letter keys match between QWERTY and both Apple Russian layouts, including б, ю, х, ж, э, ъ, and ё. When that reading is a dictionary word, the text is replaced and the layout switches.
 
-## Ограничения
+If the word is in neither dictionary, typical letter pairs are compared. Only a longer word changes, and only when the other language looks clearly more natural. A keyboard walk such as `asdfgh` is ignored. If a system spelling dictionary for that language is installed, it can veto a change. It does not add new fixes.
 
-- Поддерживаются QWERTY (ABC, U.S., British) и ЙЦУКЕН. Фонетическая русская, Dvorak и Colemak не подходят: на них те же клавиши означают другие буквы.
-- Знаки на цифровом ряду у «Русской» и «Русской — ПК» различаются, поэтому программа меняет буквы, а не эту пунктуацию.
-- Слова из одной-двух букв не исправляются.
-- Редкое слово, которое начинается или заканчивается на б, ю, ё, ж, э, х или ъ, может быть пропущено. Повседневные такие слова есть в словаре и исправляются.
-- Пароль пропускается, только если поле включает защищённый ввод. Секрет в обычном текстовом поле лучше не набирать при включённой программе.
-- Часть терминалов, игр и удалённых рабочих столов не принимает вставленные нажатия. В обычных текстовых полях замена работает.
-- Щелчок мышью или стрелки отключают отмену последней замены: программа больше не уверена, где стоит курсор.
-- Раскладка, переключённая в середине слова, не разбирается. Слово смотрят целиком, когда вы его закончили.
+## Limitations
 
-## Сборка из исходников
+- Supported layouts are QWERTY (ABC, U.S., British) and ЙЦУКЕН. Russian phonetic, Dvorak, and Colemak are not supported, because the same keys mean different letters there.
+- Punctuation on the number row differs between Russian and Russian — PC, so only letters are remapped.
+- One- and two-letter words are never corrected.
+- A rare word that starts or ends with б, ю, ё, ж, э, х, or ъ may be skipped. Everyday words that use those letters are in the dictionary and are corrected.
+- A password is skipped only when the field enables secure input. Do not type a secret into an ordinary text field while Raskladka is on.
+- Some terminals, games, and remote desktops ignore injected keystrokes. Ordinary text fields accept the correction.
+- A mouse click or the arrow keys disable undo of the last fix, because the caret may no longer be just after that word.
+- Switching layouts in the middle of a word is not interpreted. The word is judged whole when you finish it.
 
-Нужны macOS 14 или новее, Apple Silicon и Swift 6.1. Подойдут Command Line Tools или Xcode.
+## Build from source
+
+You need macOS 14 or later, Apple Silicon, and Swift 6.1. Command Line Tools or Xcode both work.
 
 ```bash
 xcode-select --install
@@ -86,24 +88,18 @@ scripts/make-app.sh
 open "build/Раскладка.app"
 ```
 
-Скрипт собирает release-сборку, рисует иконку, собирает приложение и подписывает его локальной подписью. Отдельный проект Xcode не нужен. Проверка логики без сборки приложения:
+The script runs a release build, draws the icon, assembles the app, and ad-hoc signs it. No Xcode project is required. To check the logic without building the app:
 
 ```bash
 swift test
 ```
 
-После каждой новой сборки подпись меняется, и macOS может снова спросить доступ.
+Each new build changes the signature, so macOS may ask for Accessibility access again.
 
-## Конфиденциальность
+## Privacy
 
-Всё происходит на вашем Маке. Сети нет, учётной записи нет, нажатия никуда не отправляются и на диск не записываются. В памяти держится только текущее слово, пока вы его допечатываете. В поле пароля с защищённым вводом программа нажатия не читает.
+Everything happens on your Mac. There is no network access and no account. Keystrokes are not sent anywhere and are not written to disk. Only the word you are currently typing is kept in memory, and it is dropped when the word ends. In a password field with secure input, keystrokes are not read.
 
-## Лицензия
+## License
 
 [MIT](LICENSE). Copyright (c) 2026 Deonis Kiroshka.
-
-## English
-
-Raskladka is a macOS menu-bar app for people who type in both Russian and English. If you forget to switch layouts and write `ghbdtn` instead of «привет», it replaces the word and switches the keyboard layout for the rest of the sentence. `руддщ` becomes hello. Words that are already correct are left alone.
-
-It needs macOS 14 or later on Apple Silicon. Download the zip from [Releases](https://github.com/deoniskiroshka/raskladka/releases/tag/v0.1.0), move `Раскладка.app` to Applications, open it with Right Click → Open (it is ad-hoc signed and not notarized), then allow Accessibility. Everything stays on the machine: no network, and keystrokes are not stored. MIT license.

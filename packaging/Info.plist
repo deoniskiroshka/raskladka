@@ -34,9 +34,5 @@
 	<string>Раскладке нужен доступ к специальным возможностям, чтобы читать нажатия клавиш и исправлять слово, набранное не в той раскладке.</string>
 	<key>NSInputMonitoringUsageDescription</key>
 	<string>Раскладке нужно следить за клавиатурой, чтобы замечать слова, набранные не в той раскладке, и исправлять их.</string>
-	<key>UIRequiredDeviceCapabilities</key>
-	<array>
-		<string>arm64</string>
-	</array>
 </dict>
 </plist>

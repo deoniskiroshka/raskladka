@@ -35,9 +35,9 @@ There is no Dock icon. After launch, look for «Р» at the right of the menu ba
 
 ## Install
 
-You need an Apple Silicon Mac running macOS 14 or later. The keyboard should have a QWERTY English layout (ABC or U.S.) and a Russian ЙЦУКЕН layout (Russian or Russian — PC).
+You need macOS 14 or later, on Apple Silicon or Intel. The keyboard should have a QWERTY English layout (ABC or U.S.) and a Russian ЙЦУКЕН layout (Russian or Russian — PC).
 
-1. Download [Raskladka 0.1.0](https://github.com/deoniskiroshka/raskladka/releases/tag/v0.1.0), the archive `Raskladka-0.1.0-macOS-arm64.zip`.
+1. Download [Raskladka 0.1.0](https://github.com/deoniskiroshka/raskladka/releases/tag/v0.1.0). Apple Silicon: `Raskladka-0.1.0-macOS-arm64.zip`. Intel: `Raskladka-0.1.0-macOS-intel.zip`.
 2. Unzip it and move `Раскладка.app` to the Applications folder.
 3. The app is ad-hoc signed and not notarized, so macOS may block the first launch. Right-click the app and choose Open, or allow it in System Settings → Privacy & Security → Open Anyway.
 4. Grant Accessibility. Without it, Raskladka cannot see the keyboard. If the system prompt does not appear, open the Raskladka menu and choose Open Accessibility Settings. After you turn access on, quit the app and open it again.
@@ -78,7 +78,7 @@ If the word is in neither dictionary, typical letter pairs are compared. Only a 
 
 ## Build from source
 
-You need macOS 14 or later, Apple Silicon, and Swift 6.1. Command Line Tools or Xcode both work.
+You need macOS 14 or later and Swift 6.1. Command Line Tools or Xcode both work. The default build is Apple Silicon and writes `build/Раскладка.app`:
 
 ```bash
 xcode-select --install
@@ -86,6 +86,13 @@ git clone https://github.com/deoniskiroshka/raskladka.git
 cd raskladka
 scripts/make-app.sh
 open "build/Раскладка.app"
+```
+
+An Intel build is separate and does not replace that app. On an Apple Silicon Mac with Xcode, cross-compile it with:
+
+```bash
+scripts/make-app.sh --arch x86_64
+open "build/x86_64/Раскладка.app"
 ```
 
 The script runs a release build, draws the icon, assembles the app, and ad-hoc signs it. No Xcode project is required. To check the logic without building the app:

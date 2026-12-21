@@ -5,14 +5,14 @@
 <h1 align="center">Раскладка (Raskladka)</h1>
 
 <p align="center">
-  A macOS menu-bar app that fixes a word typed in the wrong keyboard layout and switches the layout for you.
+  A menu-bar and tray app that fixes a word typed in the wrong keyboard layout and switches the layout for you.
 </p>
 
 You forget to switch layouts and type `ghbdtn` instead of «привет». Raskladka erases that word, types «привет», and turns on the Russian layout so the rest of the sentence comes out right. The other way works too: `руддщ` becomes hello.
 
 Words that are already correct stay as they are. hello stays hello, and «привет» stays «привет».
 
-There is no Dock icon. After launch, look for «Р» at the right of the menu bar.
+On macOS there is no Dock icon. After launch, look for «Р» at the right of the menu bar. On Windows, look for the blue «Ра» icon in the notification area. The Windows port lives in [`windows/`](windows/).
 
 ## Features
 
@@ -35,6 +35,8 @@ There is no Dock icon. After launch, look for «Р» at the right of the menu ba
 
 ## Install
 
+### macOS
+
 You need macOS 14 or later, on Apple Silicon or Intel. The keyboard should have a QWERTY English layout (ABC or U.S.) and a Russian ЙЦУКЕН layout (Russian or Russian — PC).
 
 1. Download [Raskladka 0.1.0](https://github.com/deoniskiroshka/raskladka/releases/tag/v0.1.0). Apple Silicon: `Raskladka-0.1.0-macOS-arm64.zip`. Intel: `Raskladka-0.1.0-macOS-intel.zip`.
@@ -44,6 +46,16 @@ You need macOS 14 or later, on Apple Silicon or Intel. The keyboard should have 
 5. If words are still not corrected, also enable Input Monitoring in the same Privacy & Security section.
 
 Launch at login is more reliable once the app is in Applications.
+
+### Windows
+
+You need Windows 10 or later, plus a QWERTY English layout and a Russian ЙЦУКЕН layout. Build and run the tray app from [`windows/`](windows/):
+
+```powershell
+cd windows
+cargo build --release
+.\target\release\Raskladka.exe
+```
 
 ## Menu
 
@@ -103,9 +115,16 @@ swift test
 
 Each new build changes the signature, so macOS may ask for Accessibility access again.
 
+The Windows build needs Rust. From `windows/`:
+
+```powershell
+cargo test
+cargo build --release
+```
+
 ## Privacy
 
-Everything happens on your Mac. There is no network access and no account. Keystrokes are not sent anywhere and are not written to disk. Only the word you are currently typing is kept in memory, and it is dropped when the word ends. In a password field with secure input, keystrokes are not read.
+Everything happens on your computer. There is no network access and no account. Keystrokes are not sent anywhere and are not written to disk. Only the word you are currently typing is kept in memory, and it is dropped when the word ends. A password field is skipped when the system marks it as secure input or as a password box.
 
 ## License
 
